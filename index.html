@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A0D0B">
+<title>VK Ludo</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="lobby" class="screen">
+  <section data-panel="home">
+    <header class="top">
+      <div class="chip"><img data-art="assets/logo.webp" alt="" width="40" height="40"><span><strong id="chip-name"></strong><small id="chip-level"></small></span><b id="chip-coins"></b></div>
+      <span class="tools"><button class="icon help" type="button" aria-label="Rules">?</button><button class="icon sound" type="button"></button></span>
+    </header>
+    <div id="menu">
+      <img class="logo" data-art="assets/logo.webp" alt="VK Ludo Special Dice" width="560" height="560">
+      <button id="resume" class="secondary" type="button" hidden></button>
+      <button id="play-pass" class="card hero" type="button"><strong>PASS &amp; PLAY</strong><em>Offline multiplayer</em><span>2 to 5 players</span><img data-art="assets/art/mini.webp" alt=""></button>
+      <div class="pair">
+        <button id="play-bots" class="card" type="button"><img class="robot" data-art="assets/art/robot.webp" alt=""><strong>VS Computer</strong><em>AI bot</em><span>Practice mode</span></button>
+        <button class="card" type="button" data-tab="custom"><strong>Customize</strong><em>Boards &amp; hubs</em><span>Make it yours</span></button>
+      </div>
+      <button class="card banner" type="button" data-tab="rules"><img data-art="assets/art/d20.webp" alt=""><span><strong>Special Dice &amp; Voice Prank</strong>Roll a 1 to trigger a power</span></button>
+    </div>
+    <div id="setup" hidden>
+      <header><button id="setup-back" class="icon" type="button">Back</button><h2 id="setup-title"></h2><button class="icon help" type="button" aria-label="Rules">?</button></header>
+      <div class="seg" role="group" aria-label="Number of players">
+        <button type="button" data-count="2">2 players</button>
+        <button type="button" data-count="3">3 players</button>
+        <button type="button" data-count="4">4 players</button>
+        <button type="button" data-count="5">5 players</button>
+      </div>
+      <div id="slots"></div>
+      <button id="start" class="primary" type="button">Start match</button>
+    </div>
+  </section>
+
+  <section data-panel="custom" hidden>
+    <h2>Customize</h2>
+    <h3>Effects</h3>
+    <div id="pick-fx" class="seg"></div>
+    <h3>Tokens</h3>
+    <div class="seg four" role="group" aria-label="Player">
+      <button type="button" data-player="0">Player 1</button><button type="button" data-player="1">Player 2</button>
+      <button type="button" data-player="2">Player 3</button><button type="button" data-player="3">Player 4</button><button type="button" data-player="4">Player 5</button>
+    </div>
+    <div id="pick-token" class="grid"></div>
+    <h3>Board theme</h3>
+    <div id="pick-look" class="grid wide"></div>
+    <h3>Center hub</h3>
+    <div id="pick-hub" class="grid wide"></div>
+    <h3>Starting bases</h3>
+    <div id="pick-base" class="grid"></div>
+    <h3>Victory guardian</h3>
+    <div id="pick-guardian" class="grid wide"></div>
+  </section>
+
+  <section data-panel="rules" hidden>
+    <h2>Rules</h2>
+    <ul>
+      <li>Roll a 6 to bring a token out of base.</li>
+      <li>Land on an opponent to send it back. Starred cells are safe.</li>
+      <li>A 6, a capture or reaching the Goal gives one more roll.</li>
+      <li>Three 6s in a row lose the turn. The Goal needs an exact number.</li>
+      <li>Roll a 1: play it, then the Special Dice spins. After that, your next 2 turns cannot trigger it.</li>
+    </ul>
+    <div id="power-list"></div>
+  </section>
+
+  <section data-panel="profile" hidden>
+    <h2>Profile</h2>
+    <label for="profile-name">Player name</label>
+    <input id="profile-name" maxlength="14">
+    <div id="my-photo"></div>
+    <p id="profile-stats"></p>
+    <h3>Match history</h3>
+    <ul id="history"></ul>
+  </section>
+
+  <nav aria-label="Main">
+    <button type="button" data-tab="home">Home</button>
+    <button type="button" data-tab="custom">Custom</button>
+    <button type="button" data-tab="rules">Rules</button>
+    <button type="button" data-tab="profile">Profile</button>
+  </nav>
+</main>
+
+<main id="game" class="screen" hidden>
+  <header>
+    <button id="quit" class="icon" type="button">Exit</button>
+    <span class="brand"><img data-art="assets/logo.webp" alt="" width="40" height="40"><strong>VK Ludo</strong></span>
+    <span class="tools"><button class="icon sound" type="button"></button><button class="icon help" type="button" aria-label="Rules">?</button></span>
+  </header>
+  <ul id="score" aria-label="Tokens home"></ul>
+  <div id="seat-top" class="seat"></div>
+  <div class="stage"><div class="tilt"><svg id="board" aria-label="Ludo board"></svg><div id="pieces"></div></div></div>
+  <div id="targets" class="glass" hidden></div>
+  <div id="seat-bottom" class="seat">
+  <section class="glass dock">
+    <button id="die" type="button"></button>
+    <div><span id="turn-name"></span><span id="message" role="status"></span></div>
+  </section>
+  </div>
+</main>
+
+<div id="rules" class="overlay" role="dialog" aria-modal="true" aria-labelledby="rules-title" hidden>
+  <section class="glass sheet">
+    <h2 id="rules-title">Rules &amp; How It Works</h2>
+    <ul>
+      <li>Roll a 6 to bring a token out of base.</li>
+      <li>Land on an opponent to send it back. Starred cells are safe.</li>
+      <li>A 6, a capture or reaching the Goal gives one more roll.</li>
+      <li>Three 6s in a row lose the turn.</li>
+      <li>You need the exact number to reach the Goal.</li>
+      <li>Roll a 1: play it, then the Special Dice spins for Movement, Attack, Defense or Chaos. Your next 2 turns cannot trigger it.</li>
+    </ul>
+    <label><input type="checkbox" id="dont-show">Don't show again</label>
+    <button id="got-it" class="primary" type="button">Got It!</button>
+  </section>
+</div>
+
+<div id="special" class="overlay" role="dialog" aria-modal="true" aria-labelledby="special-name" hidden>
+  <section class="glass sheet center">
+    <div class="d20wrap" aria-hidden="true"><canvas id="d20"></canvas></div>
+    <img id="rule-card" alt="">
+    <h2 id="special-name" role="status"></h2>
+    <p id="special-text"></p>
+    <button id="special-ok" class="primary" type="button">Continue</button>
+  </section>
+</div>
+
+<div id="guardian" class="overlay" role="dialog" aria-modal="true" aria-labelledby="guardian-name" hidden>
+  <section class="glass sheet center">
+    <p>First token home!</p>
+    <img id="guardian-art" alt="">
+    <h2 id="guardian-name"></h2>
+    <button id="guardian-ok" class="primary" type="button">Continue</button>
+  </section>
+</div>
+
+<div id="prank" class="overlay" role="dialog" aria-modal="true" aria-labelledby="prank-title" hidden>
+  <section class="glass sheet">
+    <h2 id="prank-title">Voice Prank</h2>
+    <p id="rec-note" role="status"></p>
+    <button id="rec" class="primary" type="button">Record</button>
+    <button id="rec-preview" class="secondary" type="button">Preview</button>
+    <button id="rec-use" class="primary" type="button">Use this clip</button>
+    <button id="rec-skip" class="secondary" type="button">Skip</button>
+  </section>
+</div>
+
+<div id="leave" class="overlay" role="dialog" aria-modal="true" aria-labelledby="leave-title" hidden>
+  <section class="glass sheet">
+    <h2 id="leave-title">Leave this match?</h2>
+    <p>The match is saved. You can resume it from the lobby until you start a new one.</p>
+    <button id="stay" class="primary" type="button">Keep playing</button>
+    <button id="leave-yes" class="secondary" type="button">Leave match</button>
+  </section>
+</div>
+
+<div id="podium" class="overlay" role="dialog" aria-modal="true" aria-labelledby="podium-title" hidden>
+  <section class="glass sheet">
+    <h2 id="podium-title">Victory podium</h2>
+    <ol id="places"></ol>
+    <button id="again" class="primary" type="button">Play again</button>
+    <button id="home" class="secondary" type="button">Back to lobby</button>
+  </section>
+</div>
+<script src="js/assets.js"></script>
+<script src="js/game.js"></script>
+<script src="js/boot.js"></script>
+</body>
+</html>
