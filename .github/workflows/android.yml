@@ -12,6 +12,11 @@ jobs:
         with: { node-version: 22 }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
+      - name: Unpack project
+        run: |
+          unzip -o VK_Ludo_2K.zip
+          cp -r vk-ludo/www vk-ludo/resources vk-ludo/package.json .
+          test -f www/index.html
       - name: Create the Android project
         run: |
           npm install
